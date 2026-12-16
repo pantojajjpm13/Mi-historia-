@@ -1,0 +1,550 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Una historia</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #05030b;
+    color: white;
+    font-family: monospace;
+    overflow: hidden;
+    height: 100dvh;
+}
+
+button {
+    font-family: monospace;
+    cursor: pointer;
+}
+
+/* FONDO ESPACIAL */
+
+#universe {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 20% 30%, #35105c 0%, transparent 40%),
+        radial-gradient(ellipse at 80% 70%, #17134e 0%, transparent 45%),
+        radial-gradient(ellipse at 50% 50%, #10091e 0%, #030208 100%);
+    z-index: 0;
+}
+
+.star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: .2; transform: scale(.7); }
+    to { opacity: 1; transform: scale(1.3); }
+}
+
+.asteroid {
+    position: absolute;
+    width: 35px;
+    height: 35px;
+    border-radius: 40% 60% 55% 45%;
+    background: linear-gradient(135deg, #51435e, #17111e);
+    box-shadow: inset -7px -5px 10px #08050e;
+    opacity: .5;
+    animation: float 16s linear infinite;
+}
+
+@keyframes float {
+    from { transform: translate(-10vw, 110vh) rotate(0deg); }
+    to { transform: translate(110vw, -15vh) rotate(360deg); }
+}
+
+/* INICIO */
+
+#start-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 20px;
+    text-align: center;
+}
+
+.start-button {
+    padding: 18px 28px;
+    color: white;
+    font-size: 19px;
+    background: linear-gradient(135deg, #8c36dc, #421078);
+    border: 3px solid #d8a5ff;
+    box-shadow: 0 0 20px #a33dff, inset 0 0 12px #ffffff30;
+    text-shadow: 2px 2px #310052;
+    image-rendering: pixelated;
+    transition: .2s;
+}
+
+.start-button:active {
+    transform: scale(.94);
+}
+
+.start-subtitle {
+    color: #c9a5e9;
+    font-size: 12px;
+    margin-top: 20px;
+}
+
+/* HISTORIA */
+
+#story {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    height: 100dvh;
+    flex-direction: column;
+    background: transparent;
+}
+
+#top-bar {
+    padding: 14px 16px 8px;
+    text-align: center;
+    color: #d8b5ff;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+#progress {
+    height: 4px;
+    margin-top: 10px;
+    background: #30203e;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#progress-fill {
+    width: 0%;
+    height: 100%;
+    background: #bd73ff;
+    transition: width .3s;
+}
+
+#scene {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    overflow: hidden;
+}
+
+#scene img,
+#scene video {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 5px;
+    box-shadow: 0 0 25px #8e35d955;
+}
+
+#scene video {
+    background: black;
+}
+
+#controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px 22px;
+    flex-shrink: 0;
+    gap: 12px;
+}
+
+.nav-button {
+    background: #35105b;
+    border: 2px solid #a65be2;
+    color: white;
+    padding: 12px 18px;
+    font-size: 13px;
+    box-shadow: 0 0 12px #7b27b855;
+}
+
+.nav-button:disabled {
+    opacity: .25;
+    cursor: default;
+}
+
+#counter {
+    color: #d7b5f5;
+    font-size: 12px;
+}
+
+/* TRANSICIÓN */
+
+#transition {
+    position: fixed;
+    inset: 0;
+    background: #7d20c5;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+    transition: opacity .25s;
+}
+
+#transition.active {
+    opacity: .55;
+}
+
+/* CARTA FINAL */
+
+#letter {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    margin: 5px 14px 0;
+    padding: 18px;
+    background: linear-gradient(160deg, #160c29ee, #090613f5);
+    border: 1px solid #9b50cf;
+    box-shadow: 0 0 25px #8429c744;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#letter-title {
+    text-align: center;
+    color: #d9a8ff;
+    font-size: 19px;
+    margin-bottom: 18px;
+    flex-shrink: 0;
+    text-shadow: 0 0 12px #a64be9;
+}
+
+#letter-scroll {
+    overflow-y: auto;
+    min-height: 0;
+    flex: 1;
+    scrollbar-width: thin;
+    scrollbar-color: #8e45bd transparent;
+    padding-right: 5px;
+    overscroll-behavior: contain;
+}
+
+#letter-text {
+    color: #eee0ff;
+    font-size: 14px;
+    line-height: 1.9;
+    white-space: pre-line;
+    padding-bottom: 35px;
+}
+
+#letter-text .final {
+    color: #e5baff;
+    text-align: center;
+    display: block;
+    margin-top: 25px;
+    font-size: 15px;
+}
+
+#letter-text .signature {
+    color: #c78aff;
+    text-align: center;
+    display: block;
+    margin-top: 25px;
+    font-size: 17px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 420px) {
+    #letter {
+        padding: 14px;
+        margin-left: 10px;
+        margin-right: 10px;
+    }
+
+    #letter-text {
+        font-size: 13px;
+        line-height: 1.85;
+    }
+
+    .nav-button {
+        padding: 11px 13px;
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="universe"></div>
+<div id="transition"></div>
+
+<audio id="music" src="imagenes/audio.mp3" loop preload="auto"></audio>
+
+<div id="start-screen">
+    <button class="start-button" onclick="startStory()">
+        ¿Dónde estoy?
+    </button>
+    <p class="start-subtitle">Una pequeña historia...</p>
+</div>
+
+<div id="story">
+
+    <div id="top-bar">
+        <div id="page-label">Una historia para ti</div>
+        <div id="progress">
+            <div id="progress-fill"></div>
+        </div>
+    </div>
+
+    <div id="scene">
+        <img id="story-image" src="" alt="Recuerdo">
+        <video id="story-video" controls playsinline style="display:none">
+            <source src="imagenes/7.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <div id="letter">
+        <div id="letter-title">Antes de terminar... ❤️</div>
+
+        <div id="letter-scroll">
+            <div id="letter-text">
+Cómo quisiera quedarme contigo por siempre.
+
+Eres una persona tan maravillosa que me da miedo que alguien tan culero y pendejo como yo pueda arruinarlo todo. Te amo demasiado, solo que no sé cómo demostrarlo.
+
+Me da miedo intentar restaurar todo solo por no querer estar solo o por no querer que estés mal. Pero quiero que sepas que, para mí, tú serás mi prioridad.
+
+Me conmovió saber que conociste a alguien, pero me devastó que me dijeras que lo besaste. No tanto por lo que hiciste, sino por lo que eso significa y por lo que está pasando ahora. Lo besaste y aun así me extrañas. No eras ese tipo de persona.
+
+No sé si realmente me extrañas a mí o si solo extrañas lo que fuimos. Siempre me he preguntado: ¿y si alguien más hubiera pasado por lo mismo que nosotros, pero hubiera llegado primero? ¿Me habrías amado a mí o a él? Probablemente a él.
+
+Por eso no sé si me quieres a mí o si quieres recuperar lo que tuvimos. Ahora tienes a alguien que te quiere y, aun así, extrañas a alguien con quien ya no estás.
+
+Creo que necesitamos descubrirnos de nuevo y entender qué es lo que realmente sentimos y pensamos antes de intentar hacerlo otra vez.
+
+Te amo mucho. Nunca pienses que no. Si no fuera así, ¿por qué habría hecho todo esto?
+
+<span class="final">(Por eso no te he respondido.)</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="controls">
+        <button class="nav-button" id="prev" onclick="changePage(-1)">
+            ← Anterior
+        </button>
+
+        <span id="counter">1 / 29</span>
+
+        <button class="nav-button" id="next" onclick="changePage(1)">
+            Siguiente →
+        </button>
+    </div>
+
+</div>
+
+<script>
+/* ESTRELLAS Y ASTEROIDES */
+
+const universe = document.getElementById("universe");
+
+for (let i = 0; i < 120; i++) {
+    const star = document.createElement("div");
+    star.className = "star";
+
+    const size = Math.random() * 2.5 + 1;
+    star.style.width = size + "px";
+    star.style.height = size + "px";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.top = Math.random() * 100 + "%";
+    star.style.animationDelay = Math.random() * 3 + "s";
+
+    universe.appendChild(star);
+}
+
+for (let i = 0; i < 8; i++) {
+    const asteroid = document.createElement("div");
+    asteroid.className = "asteroid";
+    asteroid.style.left = Math.random() * 100 + "%";
+    asteroid.style.animationDelay = (Math.random() * -20) + "s";
+    asteroid.style.animationDuration = (15 + Math.random() * 20) + "s";
+    asteroid.style.width = (15 + Math.random() * 30) + "px";
+    asteroid.style.height = asteroid.style.width;
+
+    universe.appendChild(asteroid);
+}
+
+/* HISTORIA */
+
+let currentPage = 1;
+const totalPages = 29;
+
+const story = document.getElementById("story");
+const startScreen = document.getElementById("start-screen");
+const scene = document.getElementById("scene");
+const image = document.getElementById("story-image");
+const video = document.getElementById("story-video");
+const letter = document.getElementById("letter");
+const letterScroll = document.getElementById("letter-scroll");
+const music = document.getElementById("music");
+
+function startStory() {
+    startScreen.style.display = "none";
+    story.style.display = "flex";
+
+    music.volume = 0.65;
+    music.play().catch(() => {});
+
+    showPage();
+}
+
+function showPage() {
+    const transition = document.getElementById("transition");
+
+    transition.classList.add("active");
+
+    stopAutoScroll();
+
+    setTimeout(() => {
+
+        if (currentPage === 29) {
+            scene.style.display = "none";
+            letter.style.display = "flex";
+            letterScroll.scrollTop = 0;
+            startAutoScroll();
+        } else {
+            letter.style.display = "none";
+            scene.style.display = "flex";
+
+            if (currentPage === 7) {
+                image.style.display = "none";
+                video.style.display = "block";
+                video.currentTime = 0;
+            } else {
+                video.pause();
+                video.style.display = "none";
+                image.style.display = "block";
+                image.src = "imagenes/" + currentPage + ".jpg";
+            }
+        }
+
+        document.getElementById("counter").textContent =
+            currentPage + " / " + totalPages;
+
+        document.getElementById("progress-fill").style.width =
+            (currentPage / totalPages * 100) + "%";
+
+        document.getElementById("prev").disabled = currentPage === 1;
+        document.getElementById("next").disabled = currentPage === totalPages;
+
+        document.getElementById("next").textContent =
+            currentPage === 28 ? "Final ❤️" : "Siguiente →";
+
+        transition.classList.remove("active");
+
+    }, 250);
+}
+
+function changePage(direction) {
+    const nextPage = currentPage + direction;
+
+    if (nextPage < 1 || nextPage > totalPages) return;
+
+    currentPage = nextPage;
+    showPage();
+}
+
+/* DESPLAZAMIENTO AUTOMÁTICO DE LA CARTA */
+
+let autoScrollFrame = null;
+let autoScrollPaused = false;
+let resumeTimer = null;
+let lastFrameTime = 0;
+
+function startAutoScroll() {
+    stopAutoScroll();
+
+    autoScrollPaused = false;
+    lastFrameTime = 0;
+
+    function animate(timestamp) {
+        if (!letter.isConnected || letter.style.display === "none") {
+            autoScrollFrame = requestAnimationFrame(animate);
+            return;
+        }
+
+        if (!autoScrollPaused) {
+            if (lastFrameTime) {
+                const delta = Math.min(timestamp - lastFrameTime, 40);
+                letterScroll.scrollTop += delta * 0.012;
+            }
+
+            if (
+                letterScroll.scrollTop + letterScroll.clientHeight >=
+                letterScroll.scrollHeight - 2
+            ) {
+                autoScrollPaused = true;
+            }
+        }
+
+        lastFrameTime = timestamp;
+        autoScrollFrame = requestAnimationFrame(animate);
+    }
+
+    autoScrollFrame = requestAnimationFrame(animate);
+}
+
+function stopAutoScroll() {
+    if (autoScrollFrame) {
+        cancelAnimationFrame(autoScrollFrame);
+        autoScrollFrame = null;
+    }
+
+    clearTimeout(resumeTimer);
+}
+
+function pauseAutoScroll() {
+    autoScrollPaused = true;
+    clearTimeout(resumeTimer);
+
+    resumeTimer = setTimeout(() => {
+        if (
+            letter.style.display !== "none" &&
+            letterScroll.scrollTop + letterScroll.clientHeight <
+            letterScroll.scrollHeight - 2
+        ) {
+            autoScrollPaused = false;
+        }
+    }, 3000);
+}
+
+letterScroll.addEventListener("touchstart", pauseAutoScroll);
+letterScroll.addEventListener("wheel", pauseAutoScroll);
+letterScroll.addEventListener("pointerdown", pauseAutoScroll);
+
+/* TECLADO */
+
+document.addEventListener("keydown", (event) => {
+    if (story.style.display !== "flex") return;
+
+    if (event.key === "ArrowRight") changePage(1);
+    if (event.key === "ArrowLeft") changePage(-1);
+});
+</script>
+
+</body>
+</html>
